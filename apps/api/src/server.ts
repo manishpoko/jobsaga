@@ -1,0 +1,45 @@
+import Fastify from "fastify";
+
+import { pool } from "./plugins/database.js"; //we refer to the compiled file, so js not ts
+
+
+const app = Fastify({
+  logger: true, //logger  enables fastify's built-in logging 
+});
+
+const start = async () => { //defining an async function to start the server, why async? -> because app.listen returns a promise.
+  try {
+    await app.listen({
+      port: 3001,
+      host: "0.0.0.0", //it means listen on all possible hosts, not just localhost
+    });
+  } catch (error) {
+    app.log.error(error); //fastify's logger logs the error
+    process.exit(1);
+  }
+};
+
+app.get("/db-check", async () => {
+  const result = await pool.query(`SELECT NOW() AS current_time`);
+  return {
+    status: "connected",
+    databaseTime: result.rows[0].current_time
+  }
+})
+
+app.get("/health", async () => {
+  return {
+    status: "ok",
+    service: "jobsaga api",
+  }; //unlike express, fastify automatically serialises the response object to json. you dont have to mention response.json here, it is understood.
+});
+
+
+
+app.get("/hello", async(request, reply) => {
+    return reply
+    .status(200)
+    .send({status: "ok"})
+})
+
+start();

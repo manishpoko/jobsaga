@@ -1,0 +1,21 @@
+{
+  "name": "jobsaga",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JobSaga is a job discovery and application tracking platform.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "echo \"Tests will be configured later\""
+  },
+  "devDependencies": {
+    "@jobsaga/api": "^1.0.0",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "w": "^2.3.1"
+  }
+}

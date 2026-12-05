@@ -1,13 +1,15 @@
 import Fastify from "fastify";
 
-import { pool } from "./plugins/database.js"; //we refer to the compiled file, so js not ts
-
+import databasePlugin from "./plugins/database.js";
 
 const app = Fastify({
-  logger: true, //logger  enables fastify's built-in logging 
+  logger: true, //logger  enables fastify's built-in logging
 });
 
-const start = async () => { //defining an async function to start the server, why async? -> because app.listen returns a promise.
+await app.register(databasePlugin); //register in the main server
+
+const start = async () => {
+  //defining an async function to start the server, why async? -> because app.listen returns a promise.
   try {
     await app.listen({
       port: 3001,
@@ -19,13 +21,13 @@ const start = async () => { //defining an async function to start the server, wh
   }
 };
 
-app.get("/db-check", async () => {
-  const result = await pool.query(`SELECT NOW() AS current_time`);
+app.get("/db-check", async (request, reply) => {
+  const result = await app.pg.query(`SELECT NOW() AS current_time`);
   return {
     status: "connected",
-    databaseTime: result.rows[0].current_time
-  }
-})
+    databaseTime: result.rows[0].current_time,
+  };
+});
 
 app.get("/health", async () => {
   return {
@@ -34,12 +36,8 @@ app.get("/health", async () => {
   }; //unlike express, fastify automatically serialises the response object to json. you dont have to mention response.json here, it is understood.
 });
 
-
-
-app.get("/hello", async(request, reply) => {
-    return reply
-    .status(200)
-    .send({status: "ok"})
-})
+app.get("/hello", async (request, reply) => {
+  return reply.status(200).send({ status: "ok" });
+});
 
 start();

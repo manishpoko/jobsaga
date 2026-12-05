@@ -1,4 +1,8 @@
+//this file handles  database setup
 
+
+
+import fp from "fastify-plugin"
 
 import { config } from "dotenv"
 import { Pool } from "pg"
@@ -14,16 +18,22 @@ if (!connectionString) {
 }
 
 
-//export the connection pool instance to be used anywhere -
-export const pool = new Pool({
+const pool = new Pool({
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000
 })
 
-pool.on("error", (error) => {
-    console.error("unexpected postgresql error", error)
-}) 
+async function databasePlugin(app: import("fastify").FastifyInstance) {
+    //attach the db pool to the fastify application. under the name "pg"-
+    app.decorate("pg", pool) 
 
+    //close db connections when fastify shuts down-
+    app.addHook("onClose", async () => { //onClose runs when fastify instance shuts down
+        await pool.end() 
+    })
+}
+
+export default fp(databasePlugin)
 

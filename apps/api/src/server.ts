@@ -1,12 +1,14 @@
 import Fastify from "fastify";
 
 import databasePlugin from "./plugins/database.js";
+import { authPlugin } from "./lib/auth.js";
 
 const app = Fastify({
   logger: true, //logger  enables fastify's built-in logging
 });
 
 await app.register(databasePlugin); //register in the main server
+await app.register(authPlugin) //register our auth plugin
 
 const start = async () => {
   //defining an async function to start the server, why async? -> because app.listen returns a promise.

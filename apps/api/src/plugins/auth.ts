@@ -1,4 +1,4 @@
-//this is the authentication plugin we make for auth
+//this is the fastify authentication plugin we make for auth
 
 
 import fp from "fastify-plugin" //why is this needed, how is it connected?

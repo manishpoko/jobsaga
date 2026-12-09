@@ -1,12 +1,13 @@
 import Fastify from "fastify";
 
 import databasePlugin from "./plugins/database.js";
-import { authPlugin } from "./lib/auth.js";
+import authPlugin from "./plugins/auth.js";
 
 const app = Fastify({
   logger: true, //logger  enables fastify's built-in logging
 });
 
+//register both plugins in dependency order  (one needs the another)-
 await app.register(databasePlugin); //register in the main server
 await app.register(authPlugin) //register our auth plugin
 
@@ -23,6 +24,7 @@ const start = async () => {
   }
 };
 
+//API request for database operation example
 app.get("/db-check", async (request, reply) => {
   const result = await app.pg.query(`SELECT NOW() AS current_time`);
   return {

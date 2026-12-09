@@ -1,9 +1,8 @@
-//this is the fastify authentication plugin we make for auth
+//imports the configured better auth instance and exposes it as app.auth
 
+import fp from "fastify-plugin" 
 
-import fp from "fastify-plugin" //why is this needed, how is it connected?
-
-import { betterAuth } from "better-auth";
+import { auth } from "../lib/auth.js"; 
 
 import type { FastifyInstance } from "fastify"; //this is a defined type we make ourself
 
@@ -11,28 +10,11 @@ import type { FastifyInstance } from "fastify"; //this is a defined type we make
 //define our auth plugin (similar to a function)
 async function authPlugin(app: FastifyInstance) {
 
-    const secret = process.env.BETTER_AUTH_SECRET
-    const baseURL = process.env.BETTER_AUTH_URL
-
-    if(!secret) {
-        throw new Error("no BETTER_AUTH_SECRET defined")
-    }
-
-    if(!baseURL) {
-        throw new Error ("no BETTER_AUTH_URL defined")
-    }
-
-    const auth = betterAuth({
-        secret,
-        baseURL,
-        database: app.pg, //retrieves the pool registered by our databasse plugin
-        trustedOrigins: [
-            process.env.CLIENT_ORIGIN || "http://localhost:3000"
-        ] 
-    });
-
-    app.decorate("auth", auth) 
+    app.decorate("auth", auth) //this exposes the better auth instance as app.auth
 
 }
 
-export default fp(authPlugin) //we are wrapping it inside fp to make it available as a fastify plugin across all files (no encapsulation problem)
+export default fp(authPlugin); //we are wrapping it inside fp to make it available as a fastify plugin across all files (no encapsulation problem)
+
+
+//The important change is that this plugin no longer creates Better Auth. It imports the already-configured instance and attaches it to Fastify.
